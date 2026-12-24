@@ -148,7 +148,7 @@ namespace ReusableLaunchPlatform
             Vessel vessel = FindMockPayloadVessel(route.launchId);
             if (vessel == null)
             {
-                route.hint = "The mock payload is not in this save any more. Discard this flight.";
+                route.hint = "The Mock Payload is not in this save any more. Discard this flight.";
                 route.stableSince = -1;
                 return;
             }
@@ -159,9 +159,9 @@ namespace ReusableLaunchPlatform
             string waiting = null;
 
             if (!body.isHomeWorld)
-                waiting = "The mock payload must be in orbit of the home planet.";
+                waiting = "The Mock Payload must be in orbit of the home planet.";
             else if (HasEngines(vessel))
-                waiting = "Separate the mock payload from every engine.";
+                waiting = "Separate the Mock Payload from every engine.";
             else if (vessel.situation != Vessel.Situations.ORBITING
                 || !OrbitRules.IsStable(orbit.PeA, orbit.ApR, orbit.eccentricity,
                     body.atmosphereDepth, Settings.OrbitMargin, body.sphereOfInfluence))
@@ -203,14 +203,14 @@ namespace ReusableLaunchPlatform
         }
 
         private void OnVesselRecovered(ProtoVessel vessel, bool quick) =>
-            Forget(r => vessel.protoPartSnapshots.Any(p => IsMockPayload(p, r.launchId)), "the mock payload was recovered.");
+            Forget(r => vessel.protoPartSnapshots.Any(p => IsMockPayload(p, r.launchId)), "the Mock Payload was recovered.");
 
         private void OnPartDie(Part part)
         {
             if (part.partInfo == null || part.partInfo.name != ModuleMockPayload.PartName) return;
             // Parts are also torn down on scene changes; only a real destruction counts.
             if (HighLogic.LoadedSceneIsFlight && FlightGlobals.ready)
-                Forget(r => r.launchId == part.launchID, "the mock payload was destroyed.");
+                Forget(r => r.launchId == part.launchID, "the Mock Payload was destroyed.");
         }
     }
 }

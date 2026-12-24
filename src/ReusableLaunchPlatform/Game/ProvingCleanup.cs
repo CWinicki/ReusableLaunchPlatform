@@ -4,7 +4,7 @@ using System.Linq;
 namespace ReusableLaunchPlatform
 {
     /// <summary>
-    /// Removes the spent mock payload from orbit once the first delivery on its route arrives, so
+    /// Removes the spent Mock Payload from orbit once the first delivery on its route arrives, so
     /// that the prepaid delivery stands in for what the proving flight carried.
     /// </summary>
     internal static class ProvingCleanup
@@ -41,7 +41,7 @@ namespace ReusableLaunchPlatform
             }
         }
 
-        // Only ever delete something that is clearly just the leftover ballast.
+        // Only ever delete something that is clearly just the leftover Mock Payload.
         private static string ReasonToKeep(Vessel vessel, uint launchId)
         {
             if (vessel.loaded) return "is nearby";

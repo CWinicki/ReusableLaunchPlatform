@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ReusableLaunchPlatform
 {
     /// <summary>
-    /// A dummy payload: a cylinder whose diameter, height and mass are set in the editor.
+    /// The Mock Payload part: a cylinder whose diameter, height and mass are set in the editor.
     /// The settings cannot be changed in flight.
     /// </summary>
     public class ModuleMockPayload : PartModule, IPartMassModifier, IPartSizeModifier

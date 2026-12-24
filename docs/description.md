@@ -28,7 +28,7 @@ The launch price is what your proving flight cost, minus whatever you recovered 
 
 So if you recover your boosters, the route gets cheaper. This works with stock recovery. It also works with StageRecovery, which I recommend but which is not required.
 
-The first delivery on a new route has no launch charge, because your proving flight only carried ballast. You still pay for the craft. When that first delivery arrives, the mod also removes the leftover Mock Payload from orbit, so it does not stay there as clutter. It leaves it alone if anything important is attached to it.
+The first delivery on a new route has no launch charge, because your proving flight only carried a Mock Payload. You still pay for the craft. When that first delivery arrives, the mod also removes the leftover Mock Payload from orbit, so it does not stay there as clutter. It leaves it alone if anything important is attached to it.
 
 ## Other rules
 

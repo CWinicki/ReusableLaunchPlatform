@@ -41,7 +41,7 @@ namespace ReusableLaunchPlatform
             {
                 foreach (ProtoVessel vessel in state.protoVessels)
                 {
-                    // A spent mock payload is not worth delivering to.
+                    // A spent Mock Payload is not worth delivering to.
                     if (vessel.situation != Vessel.Situations.ORBITING || !IsCraft(vessel.vesselType)
                         || vessel.protoPartSnapshots.All(p => p.partName == ModuleMockPayload.PartName)) continue;
                     Add(targets, vessel.vesselID, vessel.vesselName, vessel.orbitSnapShot.Load());

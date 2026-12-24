@@ -17,7 +17,7 @@ funds it recovers from dropped stages lower your route's price.
 
 1. Put a **Mock Payload** (Payload category, available from the start) on your launcher with a
    decoupler under it. Set its mass, diameter and height to the largest payload you want to carry, and pick a finish. A nose cone takes its share of that height.
-2. Launch. Get the mock payload into a stable orbit of Kerbin and separate it from every engine.
+2. Launch. Get the Mock Payload into a stable orbit of Kerbin and separate it from every engine.
 3. After about 10 seconds the route is certified.
 4. Build a payload craft in the VAB, open the toolbar window (orange arrow) and press **Order**, or
    **Order & fly** to time warp to its arrival and switch to it.
@@ -26,8 +26,8 @@ funds it recovers from dropped stages lower your route's price.
 
 - **Price:** what the proving flight cost, less what you recovered from it, plus your payload craft.
   Parts recovered later still lower the price.
-- **First delivery:** no launch charge, because the proving flight carried only ballast. When it
-  arrives, the spent mock payload is removed from orbit, unless it has crew, a probe core or anything
+- **First delivery:** no launch charge, because the proving flight carried only a Mock Payload. When it
+  arrives, the spent Mock Payload is removed from orbit, unless it has crew, a probe core or anything
   from another launch attached.
 - **Rendezvous:** choose a vessel orbiting near the route's orbit before ordering. If you use
   **Order & fly** (or **Warp & fly**), or are flying next to the target when it arrives, the craft
@@ -38,7 +38,7 @@ funds it recovers from dropped stages lower your route's price.
 - **Limits:** the craft must be within the certified mass, diameter and height, and use only
   unlocked parts, including items stored in containers.
 - **Crew:** whoever you seat in the VAB travels with the craft. Tourists cannot.
-- **Proving:** exactly one mock payload. Cheats such as infinite fuel or no crash damage void it.
+- **Proving:** exactly one Mock Payload. Cheats such as infinite fuel or no crash damage void it.
 - **Cancelling:** a pending order can be cancelled for a full refund.
 
 ## Optional difficulty

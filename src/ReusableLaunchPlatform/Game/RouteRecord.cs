@@ -21,7 +21,7 @@ namespace ReusableLaunchPlatform
         [Persistent] public double diameter;
         [Persistent] public double height;
 
-        /// <summary>Deliveries with no launch charge, earned by the proving flight that carried only ballast.</summary>
+        /// <summary>Deliveries with no launch charge, earned by the proving flight that carried only a Mock Payload.</summary>
         [Persistent] public int prepaid;
 
         [Persistent] public string body = "";
@@ -33,7 +33,7 @@ namespace ReusableLaunchPlatform
 
         // Not saved: progress of the current flight.
         public double stableSince = -1;
-        public string hint = "Launched. Reach orbit and release the mock payload.";
+        public string hint = "Launched. Reach orbit and release the Mock Payload.";
 
         public Envelope Envelope => new Envelope(payloadMass, diameter, height);
 
