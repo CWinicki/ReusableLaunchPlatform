@@ -19,6 +19,16 @@ namespace ReusableLaunchPlatform
         [Persistent] public double eccentricity;
         [Persistent] public double semiMajorAxis;
 
+        /// <summary>The vessel to rendezvous with, or empty.</summary>
+        [Persistent] public string targetId = "";
+        [Persistent] public string targetName = "";
+
+        /// <summary>
+        /// The random number, below 1, that decides whether the launch fails. Drawn when ordering, so
+        /// that reloading a save made afterwards cannot change the result.
+        /// </summary>
+        [Persistent] public double roll = 1;
+
         /// <summary>A CRAFT node made by <see cref="VesselSnapshotter"/>.</summary>
         public ConfigNode craft;
 

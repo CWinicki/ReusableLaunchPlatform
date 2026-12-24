@@ -91,6 +91,26 @@ namespace ReusableLaunchPlatform
             }
         }
 
+        /// <summary>
+        /// Kills the kerbals of an order, as the game does: with the reputation penalty, and with them
+        /// returning later if the difficulty settings say so. Returns their names.
+        /// </summary>
+        public static List<string> Kill(ConfigNode craft)
+        {
+            var dead = new List<string>();
+            foreach (ConfigNode seat in craft.GetNodes("CREWSEAT"))
+            {
+                ProtoCrewMember kerbal = Roster[seat.GetValue("name")];
+                if (kerbal == null) continue;
+                kerbal.type = ProtoCrewMember.KerbalType.Crew;
+                kerbal.seatIdx = -1;
+                kerbal.Die();
+                if (HighLogic.CurrentGame.Parameters.Difficulty.MissingCrewsRespawn) kerbal.StartRespawnPeriod();
+                dead.Add(kerbal.name);
+            }
+            return dead;
+        }
+
         public static bool Exists(string name) => Roster[name] != null;
 
         private static VesselCrewManifest Manifest() =>

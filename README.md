@@ -29,6 +29,11 @@ funds it recovers from dropped stages lower your route's price.
 - **First delivery:** no launch charge, because the proving flight carried only ballast. When it
   arrives, the spent mock payload is removed from orbit, unless it has crew, a probe core or anything
   from another launch attached.
+- **Rendezvous:** choose a vessel orbiting near the route's orbit before ordering. If you use
+  **Order & fly** (or **Warp & fly**), or are flying next to the target when it arrives, the craft
+  comes in about 1 km behind at 8 m/s and passes about 150 m away after two minutes. Otherwise it
+  waits about 500 m behind the target. The target is selected
+  for you when you first fly the craft. You still do the braking and docking.
 - **Time:** a delivery takes as long as the proving flight did.
 - **Limits:** the craft must be within the certified mass, diameter and height, and use only
   unlocked parts, including items stored in containers.
@@ -36,10 +41,23 @@ funds it recovers from dropped stages lower your route's price.
 - **Proving:** exactly one mock payload. Cheats such as infinite fuel or no crash damage void it.
 - **Cancelling:** a pending order can be cancelled for a full refund.
 
+## Optional difficulty
+
+In a save, open **Settings > Difficulty Options > Reusable Launch Platform**. Everything is off to
+begin with.
+
+- **Launch price premium:** adds a percentage to every launch price.
+- **Launch failure:** the delivery and what you paid are lost, and the crew return safely.
+- **Catastrophic failure:** everyone aboard is killed, with the usual reputation penalty.
+- **Routes become more reliable:** each successful delivery lowers that route's risk, down to a
+  quarter of where it started.
+
+Failures show up at arrival time, and reloading a save made after ordering gives the same result.
+
 ## Known limitations
 
-- Kerbin orbit only (or your home planet). No docking delivery, and you cannot choose where on the
-  orbit the craft appears.
+- Kerbin orbit only (or your home planet). No docking delivery: without a rendezvous target the
+  craft appears at a random point on the orbit.
 - The set-orbit and set-position cheats, and mods that move vessels, are not detected.
 - Crew in transit do not count towards the Astronaut Complex limit, and may not receive experience
   for reaching orbit.
@@ -49,7 +67,7 @@ funds it recovers from dropped stages lower your route's price.
 ## Settings
 
 `GameData/ReusableLaunchPlatform/Settings.cfg`, read when the game starts: instant delivery, the periapsis
-margin and how much recovered funds count.
+margin, how much recovered funds count and how near a rendezvous target must be.
 
 ## Uninstalling
 

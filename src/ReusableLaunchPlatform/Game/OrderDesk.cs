@@ -23,7 +23,8 @@ namespace ReusableLaunchPlatform
             return problems;
         }
 
-        public static void Place(RouteScenario scenario, RouteRecord route, bool fly)
+        public static void Place(RouteScenario scenario, RouteRecord route, bool fly,
+            RendezvousTarget target = null)
         {
             PayloadInspector payload = PayloadInspector.Inspect();
             if (payload == null || Problems(route, payload).Count > 0) return;
@@ -32,6 +33,12 @@ namespace ReusableLaunchPlatform
             {
                 DeliveryOrder order = Create(route, payload);
                 order.dueUT = Planetarium.GetUniversalTime() + (Settings.InstantDelivery ? 0 : route.duration);
+                if (target != null)
+                {
+                    order.targetId = target.Id;
+                    order.targetName = target.Name;
+                }
+                order.roll = new Random().NextDouble();
                 // Charged only once the craft has been captured successfully.
                 Funding.Instance?.AddFunds(-order.price, TransactionReasons.VesselRollout);
                 scenario.Orders.Add(order);

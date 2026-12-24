@@ -13,6 +13,10 @@ namespace ReusableLaunchPlatform
         internal readonly List<RouteRecord> Routes = new List<RouteRecord>();
         internal readonly List<DeliveryOrder> Orders = new List<DeliveryOrder>();
 
+        // Delivered craft that should have their rendezvous target selected when first flown,
+        // as craft id to target id.
+        internal readonly Dictionary<string, string> AutoTargets = new Dictionary<string, string>();
+
         private ProvingRunTracker tracker;
         private RecoveryLedger ledger;
         private StageRecoveryBridge stageRecovery;
@@ -47,12 +51,19 @@ namespace ReusableLaunchPlatform
                 ConfigNode.CreateConfigFromObject(route, node.AddNode("ROUTE"));
             foreach (DeliveryOrder order in Orders)
                 order.Save(node.AddNode("ORDER"));
+            foreach (KeyValuePair<string, string> pair in AutoTargets)
+            {
+                ConfigNode child = node.AddNode("AUTOTARGET");
+                child.AddValue("vessel", pair.Key);
+                child.AddValue("target", pair.Value);
+            }
         }
 
         public override void OnLoad(ConfigNode node)
         {
             Routes.Clear();
             Orders.Clear();
+            AutoTargets.Clear();
             foreach (ConfigNode child in node.GetNodes("ROUTE"))
             {
                 var route = new RouteRecord();
@@ -61,6 +72,8 @@ namespace ReusableLaunchPlatform
             }
             foreach (ConfigNode child in node.GetNodes("ORDER"))
                 Orders.Add(DeliveryOrder.Load(child));
+            foreach (ConfigNode child in node.GetNodes("AUTOTARGET"))
+                AutoTargets[child.GetValue("vessel")] = child.GetValue("target");
         }
 
         public void Update()
@@ -76,6 +89,7 @@ namespace ReusableLaunchPlatform
                 {
                     if (!FlightGlobals.ready) return;
                     tracker.Tick();
+                    Rendezvous.SelectTarget(AutoTargets);
                 }
                 // Not in the editor: time does not pass there.
                 if (!HighLogic.LoadedSceneIsEditor)

@@ -19,7 +19,12 @@ namespace ReusableLaunchPlatform
 
             CelestialBody body = FlightGlobals.GetBodyByName(order.body);
             if (body == null) throw new InvalidOperationException("Unknown body " + order.body);
-            Orbit orbit = FreeOrbit(order, body);
+            Orbit orbit = order.targetId == "" ? null : Rendezvous.Plan(order, FlyNow.IsFor(order));
+            if (orbit == null)
+            {
+                order.targetId = "";
+                orbit = FreeOrbit(order, body);
+            }
 
             var used = new HashSet<uint>();
             uint missionId = (uint)Guid.NewGuid().GetHashCode();

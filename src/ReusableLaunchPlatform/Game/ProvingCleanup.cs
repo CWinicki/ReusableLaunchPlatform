@@ -13,8 +13,12 @@ namespace ReusableLaunchPlatform
         {
             try
             {
-                Vessel vessel = FlightGlobals.Vessels.FirstOrDefault(v =>
-                    v.protoVessel != null && v.protoVessel.protoPartSnapshots.Any(
+                // Found by the part itself, so it makes no difference which half of a separation the
+                // game calls the ship and which the debris. A loaded vessel's saved part list can be
+                // from before the separation, so its live parts are read instead.
+                Vessel vessel = FlightGlobals.Vessels.FirstOrDefault(v => v.loaded
+                    ? v.parts.Any(p => p.partInfo.name == ModuleMockPayload.PartName && p.launchID == route.launchId)
+                    : v.protoVessel != null && v.protoVessel.protoPartSnapshots.Any(
                         p => p.partName == ModuleMockPayload.PartName && p.launchID == route.launchId));
                 if (vessel == null) return;
 
@@ -40,8 +44,8 @@ namespace ReusableLaunchPlatform
         // Only ever delete something that is clearly just the leftover ballast.
         private static string ReasonToKeep(Vessel vessel, uint launchId)
         {
-            var parts = vessel.protoVessel.protoPartSnapshots;
             if (vessel.loaded) return "is nearby";
+            var parts = vessel.protoVessel.protoPartSnapshots;
             if (vessel.protoVessel.GetVesselCrew().Count > 0) return "has crew aboard";
             if (parts.Any(p => p.launchID != launchId)) return "has something from another launch docked to it";
             if (parts.Any(p => p.modules.Any(m => m.moduleName == "ModuleCommand"))) return "has a command module or probe core";

@@ -20,6 +20,10 @@ namespace ReusableLaunchPlatform
         private readonly int windowId = "ReusableLaunchPlatform".GetHashCode();
         // Routes the player has opened or closed by hand, until the window is reopened.
         private readonly Dictionary<string, bool> toggled = new Dictionary<string, bool>();
+        // The rendezvous target chosen for each route, and the route whose list of targets is open.
+        private readonly Dictionary<string, string> chosen = new Dictionary<string, string>();
+        private string picking;
+        private List<RendezvousTarget> targets = new List<RendezvousTarget>();
         private bool wasVisible;
         private Rect rect = new Rect(300, 100, Width, 0);
         private Vector2 scroll;
@@ -63,6 +67,7 @@ namespace ReusableLaunchPlatform
             if (Visible && !wasVisible)
             {
                 toggled.Clear();
+                picking = null;
                 nextInspect = 0;
             }
             wasVisible = Visible;
@@ -73,6 +78,7 @@ namespace ReusableLaunchPlatform
             {
                 nextInspect = Time.unscaledTime + 0.5f;
                 payload = PayloadInspector.Inspect();
+                targets = Rendezvous.All();
             }
             // Stop clicks on the window from also picking up parts behind it.
             SetLock(Visible && !uiHidden && HighLogic.LoadedSceneIsEditor
@@ -188,11 +194,17 @@ namespace ReusableLaunchPlatform
                 GUILayout.Label($"{route.body}, inclination {route.inclination:F1} deg, " +
                     $"takes {KSPUtil.PrintTimeCompact(route.duration, false)}", label);
                 GUILayout.Label($"Launch {route.LaunchPrice:N0} (cost {route.launchCost:N0}, " +
-                    $"recovered {route.recovered:N0})", label);
+                    $"recovered {route.recovered:N0}{Premium()})", label);
                 if (route.prepaid > 0)
                     GUILayout.Label("Next launch is prepaid: you pay for the craft only.", label);
                 if (HighLogic.LoadedSceneIsEditor && payload != null) DrawOrderButtons(route);
             }
+        }
+
+        private static string Premium()
+        {
+            float percent = LaunchDifficulty.Current.premium;
+            return percent > 0 ? $", +{percent:0.#}% premium" : "";
         }
 
         private void DrawOrderButtons(RouteRecord route)
@@ -200,16 +212,58 @@ namespace ReusableLaunchPlatform
             List<string> problems = OrderDesk.Problems(route, payload);
             foreach (string problem in problems) GUILayout.Label(problem, label);
 
+            LaunchDifficulty difficulty = LaunchDifficulty.Current;
+            double failure = difficulty.FailureOdds(route.successes);
+            double catastrophe = difficulty.CatastropheOdds(route.successes);
+            if (failure + catastrophe > 0)
+                GUILayout.Label($"Risk: {failure * 100:0.#}% failure, {catastrophe * 100:0.#}% catastrophe " +
+                    $"(delivered {route.successes})", label);
+
+            RendezvousTarget target = DrawTargetPicker(route);
+
             double price = OrderDesk.Price(route, payload);
             GUI.enabled = problems.Count == 0;
             GUILayout.BeginHorizontal();
             if (GUILayout.Button($"Order: {price:N0}", button))
-                pending = () => OrderDesk.Place(scenario, route, false);
+                pending = () => OrderDesk.Place(scenario, route, false, target);
             if (GUILayout.Button($"Order & fly: {price:N0}", button))
-                pending = () => OrderDesk.Place(scenario, route, true);
+                pending = () => OrderDesk.Place(scenario, route, true, target);
             GUILayout.EndHorizontal();
             GUI.enabled = true;
         }
+
+        /// <summary>A button showing the rendezvous target, which opens into the list of choices.</summary>
+        private RendezvousTarget DrawTargetPicker(RouteRecord route)
+        {
+            List<RendezvousTarget> reachable = targets.Where(t => Rendezvous.InReach(t, route.body,
+                route.semiMajorAxis, route.eccentricity, route.inclination)).ToList();
+            chosen.TryGetValue(route.id, out string id);
+            RendezvousTarget target = reachable.Find(t => t.Id == id);
+
+            if (reachable.Count == 0)
+            {
+                GUILayout.Label("Rendezvous: no vessel is near this route's orbit.", label);
+                return null;
+            }
+
+            if (GUILayout.Button("Rendezvous: " + (target?.Name ?? "none"), button))
+                pending = () => picking = picking == route.id ? null : route.id;
+
+            if (picking != route.id) return target;
+
+            if (GUILayout.Button("None", button)) Choose(route, null);
+            foreach (RendezvousTarget option in reachable)
+                if (GUILayout.Button($"{option.Name} ({option.Orbit.PeA / 1000:F0} x " +
+                    $"{option.Orbit.ApA / 1000:F0} km)", button))
+                    Choose(route, option.Id);
+            return target;
+        }
+
+        private void Choose(RouteRecord route, string targetId) => pending = () =>
+        {
+            chosen[route.id] = targetId;
+            picking = null;
+        };
 
         private void DrawDelete(RouteRecord route) =>
             DrawConfirmed(route.id, () => scenario.Routes.Remove(route));
@@ -234,7 +288,8 @@ namespace ReusableLaunchPlatform
         {
             double left = Math.Max(0, order.dueUT - Planetarium.GetUniversalTime());
             GUILayout.BeginHorizontal(box);
-            GUILayout.Label($"{order.vesselName}: arrives in {KSPUtil.PrintTimeCompact(left, false)}", label);
+            string to = order.targetId == "" ? "" : " to " + order.targetName;
+            GUILayout.Label($"{order.vesselName}{to}: arrives in {KSPUtil.PrintTimeCompact(left, false)}", label);
             if (HighLogic.LoadedScene == GameScenes.SPACECENTER
                 && GUILayout.Button("Warp & fly", button, GUILayout.ExpandWidth(false)))
                 pending = () => FlyNow.FromSpaceCenter(order);

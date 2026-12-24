@@ -37,6 +37,10 @@ namespace ReusableLaunchPlatform
 
         public Envelope Envelope => new Envelope(payloadMass, diameter, height);
 
-        public double LaunchPrice => Pricing.LaunchPrice(launchCost, recovered, Settings.RecoveryCreditFactor);
+        public double LaunchPrice => Pricing.LaunchPrice(launchCost, recovered, Settings.RecoveryCreditFactor)
+            * LaunchDifficulty.Current.PriceMultiplier;
+
+        /// <summary>Deliveries that have arrived, which can improve the route's reliability.</summary>
+        [Persistent] public int successes;
     }
 }

@@ -21,6 +21,8 @@ namespace ReusableLaunchPlatform
             rateSet = -1;
         }
 
+        public static bool IsFor(DeliveryOrder order) => order.id == orderId;
+
         public static void LeaveEditorFor(DeliveryOrder order)
         {
             ShipConstruct ship = EditorLogic.fetch.ship;
@@ -65,12 +67,22 @@ namespace ReusableLaunchPlatform
                 return;
             }
 
-            // This is called once a second, so never cover more than half of what is left in one go.
+            // This is called once a second, so take the fastest rate that will not pass arrival before
+            // the next call. Near the end it holds at 10x rather than slowing further, which can
+            // overshoot by a few game seconds.
             float[] rates = TimeWarp.fetch.warpRates;
-            int index = 0;
-            while (index + 1 < rates.Length && rates[index + 1] <= wait / 2) index++;
+            int index = 2;
+            while (index + 1 < rates.Length && rates[index + 1] <= wait) index++;
             if (index != TimeWarp.CurrentRateIndex) TimeWarp.SetRate(index, true);
             rateSet = index;
+        }
+
+        /// <summary>Stops the warp for a delivery that will never arrive.</summary>
+        public static void Failed(DeliveryOrder order)
+        {
+            if (!IsFor(order)) return;
+            orderId = null;
+            TimeWarp.SetRate(0, true);
         }
 
         public static void Delivered(DeliveryOrder order, ProtoVessel vessel)

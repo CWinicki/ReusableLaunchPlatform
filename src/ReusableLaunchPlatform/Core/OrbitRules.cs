@@ -10,5 +10,18 @@ namespace ReusableLaunchPlatform.Core
                 && periapsisAltitude > atmosphereDepth + margin
                 && apoapsisRadius < sphereOfInfluence;
         }
+
+        /// <summary>
+        /// Whether a target orbit is close enough to a proven one. The planes' rotation about the axis
+        /// is not compared, since that depends only on when the launch is made.
+        /// </summary>
+        public static bool WithinMargin(double apoapsis, double periapsis, double inclination,
+            double targetApoapsis, double targetPeriapsis, double targetInclination,
+            double altitudeMargin, double inclinationMargin)
+        {
+            return System.Math.Abs(targetApoapsis - apoapsis) <= altitudeMargin
+                && System.Math.Abs(targetPeriapsis - periapsis) <= altitudeMargin
+                && System.Math.Abs(targetInclination - inclination) <= inclinationMargin;
+        }
     }
 }

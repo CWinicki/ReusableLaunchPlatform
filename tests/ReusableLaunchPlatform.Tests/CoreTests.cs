@@ -41,4 +41,33 @@ public class CoreTests
     [InlineData(80000, 700000, 1.2, false)]    // escaping
     public void StableOrbit(double pe, double apRadius, double ecc, bool stable) =>
         Assert.Equal(stable, OrbitRules.IsStable(pe, apRadius, ecc, 70000, 1000, 84159286));
+
+    [Theory]
+    [InlineData(100000, 90000, 0.5, true)]
+    [InlineData(121000, 100000, 0, false)]    // apoapsis too high
+    [InlineData(100000, 79000, 0, false)]     // periapsis too low
+    [InlineData(100000, 100000, 2.5, false)]  // plane too far off
+    public void RendezvousMargin(double ap, double pe, double inc, bool within) =>
+        Assert.Equal(within, OrbitRules.WithinMargin(100000, 100000, 0, ap, pe, inc, 20000, 2));
+
+    [Theory]
+    [InlineData(0, 0.1, 0.1)]
+    [InlineData(1, 0.1, 0.09)]
+    [InlineData(100, 0.1, 0.025)]   // floor at a quarter
+    [InlineData(5, 0, 0.1)]         // improvement off
+    public void FailureOdds(int successes, double gain, double expected) =>
+        Assert.Equal(expected, Reliability.Odds(0.1, successes, gain), 6);
+
+    [Theory]
+    [InlineData(0.0, LaunchOutcome.Catastrophe)]
+    [InlineData(0.049, LaunchOutcome.Catastrophe)]
+    [InlineData(0.05, LaunchOutcome.Abort)]
+    [InlineData(0.149, LaunchOutcome.Abort)]
+    [InlineData(0.151, LaunchOutcome.Success)]
+    public void Outcomes(double roll, LaunchOutcome expected) =>
+        Assert.Equal(expected, Reliability.Outcome(roll, 0.05, 0.1));
+
+    [Fact]
+    public void NoRiskAlwaysSucceeds() =>
+        Assert.Equal(LaunchOutcome.Success, Reliability.Outcome(0, 0, 0));
 }

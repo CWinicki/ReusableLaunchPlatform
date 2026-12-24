@@ -7,6 +7,8 @@ namespace ReusableLaunchPlatform
         public static bool DebugTools { get; private set; }
         public static double OrbitMargin { get; private set; } = 1000;
         public static double RecoveryCreditFactor { get; private set; } = 1;
+        public static double RendezvousAltitudeMargin { get; private set; } = 20000;
+        public static double RendezvousInclinationMargin { get; private set; } = 2;
 
         public static void Load()
         {
@@ -18,6 +20,8 @@ namespace ReusableLaunchPlatform
                 if (node.TryGetValue("debugTools", ref flag)) DebugTools = flag;
                 if (node.TryGetValue("orbitMargin", ref number)) OrbitMargin = number;
                 if (node.TryGetValue("recoveryCreditFactor", ref number)) RecoveryCreditFactor = number;
+                if (node.TryGetValue("rendezvousAltitudeMargin", ref number)) RendezvousAltitudeMargin = number;
+                if (node.TryGetValue("rendezvousInclinationMargin", ref number)) RendezvousInclinationMargin = number;
             }
         }
     }

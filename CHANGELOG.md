@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (beta)
+
+- Rendezvous: send a delivery to a vessel orbiting near the route's orbit, with it selected as your target.
+- Optional difficulty settings: a launch price premium, launch failures, catastrophic failures, and
+  routes that become more reliable with each delivery.
+- Order & fly no longer drops to 1x for the last few seconds before arrival.
+- Fixed the spent mock payload being left in orbit when a delivery arrives near a fresh separation.
+
 ## 0.1.0 (beta)
 
 - Mock Payload part with adjustable mass, diameter, height, finish and optional nose cone.
